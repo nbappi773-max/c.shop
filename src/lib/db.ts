@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
+import { randomBytes, scryptSync } from "node:crypto";
 
 const DATA_DIR = process.env.CSHOP_DATA_DIR || path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "cshop.db");
@@ -601,9 +602,7 @@ function seed(db: DatabaseSync) {
 }
 
 export function hashPasswordSync(password: string): string {
-  const salt = require("node:crypto").randomBytes(16).toString("hex");
-  const hash = require("node:crypto")
-    .scryptSync(password, salt, 64)
-    .toString("hex");
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
   return `scrypt$${salt}$${hash}`;
 }
